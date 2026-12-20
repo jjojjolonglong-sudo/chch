@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CHCH</title>
+<script src="https://jjojjolonglong-sudo.github.io/mnmn/fonts.v1.js" data-app="chch"></script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f5f4f8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CHCH">
+<script src="https://jjojjolonglong-sudo.github.io/mnmn/config.js"></script>
+<script src="https://jjojjolonglong-sudo.github.io/mnmn/core.v1.js" data-app="chch"></script>
+<script src="data.js"></script>
+<script src="gen.js"></script>
+<style>
+/* CHCH — 캐릭터 메이커. prps 계열(각진 모서리, 1px 선, 차가운 회색) + 자두색 포인트 */
+:root{
+  --ink:#1d1b24; --muted:#857f92; --bg:#ecebf1; --side:#f5f4f8; --edge:#d9d6e1; --line:#e3e0ea;
+  --accent:#5b4a8a; --accent2:#efeaf8; --warn:#b23b3b; --lab:#faf9fc; --ph:#c6c1d1;
+  --row:22px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:"돋움",Dotum,AppleGothic,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border-radius:0;cursor:pointer}
+[hidden]{display:none!important}
+svg{display:block}
+
+#app{display:flex;height:100vh;height:100dvh}
+/* ── 왼쪽 ── */
+#side{width:200px;flex:none;background:var(--side);border-right:1px solid var(--edge);display:flex;flex-direction:column;padding:16px 12px 8px;overflow:auto}
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand b{font-size:18px;line-height:22px;letter-spacing:.16em}
+.brand span{font-size:11px;color:var(--muted)}
+.h{margin:20px 0 6px;font-size:11px;line-height:16px;color:var(--muted);letter-spacing:.06em}
+.worlds{display:flex;flex-direction:column;gap:4px}
+.sb{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d3cfdc;padding:6px 10px;font-size:13px;line-height:18px;white-space:nowrap}
+.sb:hover{border-color:var(--accent);color:var(--accent)}
+.sb.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg{display:flex}
+.seg .sb{text-align:center;padding:6px 0}
+.seg .sb+.sb{margin-left:-1px}
+.seg .sb.on{position:relative;z-index:1}
+#roll{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;background:var(--accent);border:1px solid var(--accent);color:#fff;font-size:14px;font-weight:700;letter-spacing:.04em}
+#roll:hover{filter:brightness(1.1)}
+.tip{margin:6px 0 0;font-size:11px;line-height:16px;color:var(--muted);word-break:keep-all}
+.acts{display:flex;gap:4px;margin-top:12px}
+.acts .sb{text-align:center;padding:6px 0;font-size:12px}
+#saved{display:flex;flex-direction:column;gap:2px;min-height:0}
+.sv{display:flex;align-items:center;border:1px solid transparent;background:none;padding:4px 6px;text-align:left;width:100%}
+.sv:hover{background:#fff;border-color:var(--line)}
+.sv.cur{background:#fff;border-color:var(--accent)}
+.sv .t{flex:1;min-width:0}
+.sv .n{display:block;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv .m{display:block;font-size:11px;line-height:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv .x{flex:none;width:20px;height:20px;display:grid;place-items:center;color:var(--muted);opacity:0;background:none;border:0;padding:0}
+.sv:hover .x{opacity:1}
+.sv .x:hover{color:var(--warn)}
+.empty{font-size:12px;color:var(--ph);padding:2px 0}
+.spacer{flex:1;min-height:16px}
+.foot{display:flex;gap:6px;height:28px;margin-left:30px;flex:none}
+.iconbtn{width:28px;height:28px;flex:none;display:grid;place-items:center;background:#fff;border:1px solid #111;color:#111;opacity:.45;padding:0}
+.iconbtn:hover{opacity:1}
+#ditinote{margin-top:8px;font-size:11px;line-height:16px;color:var(--muted)}
+
+/* ── 본문: 인물 카드 ── */
+#main{flex:1;min-width:0;overflow:auto;overscroll-behavior:none}
+#sheet{max-width:780px;margin:0 auto;padding:28px 28px 60px}
+.card{background:#fff;border:1px solid var(--edge)}
+.head{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:20px 0 16px 20px;border-bottom:1px solid var(--edge)}
+.nm{font-size:26px;line-height:34px;font-weight:700;letter-spacing:.02em;outline:none;min-height:34px;word-break:keep-all}
+.nmnote{grid-column:1;margin-top:4px;font-size:12px;line-height:18px;color:var(--accent)}
+.sub{grid-column:1;margin-top:8px;font-size:13px;line-height:20px;color:var(--muted)}
+.head .ctl{grid-row:1;grid-column:2;align-self:center;padding:0 10px 0 0}
+.nmnote,.sub{padding-right:20px}
+.sec{border-bottom:1px solid var(--edge)}
+.sec:last-child{border-bottom:0}
+.st{display:flex;align-items:center;padding:0 12px;height:30px;background:var(--lab);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.08em;color:#4b4558}
+.st i{margin-left:8px;font-style:normal;font-weight:400;letter-spacing:0;color:var(--muted)}
+.row{display:grid;grid-template-columns:104px 1fr 60px;border-bottom:1px solid var(--line);min-height:40px}
+.row:last-child{border-bottom:0}
+.lab{padding:9px 0 9px 12px;font-size:12px;line-height:var(--row);color:var(--muted)}
+.val{padding:9px 8px 9px 0;font-size:14px;line-height:var(--row);outline:none;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap;min-width:0}
+.val[contenteditable]:focus{background:var(--accent2);box-shadow:inset 0 -1px 0 var(--accent)}
+.ctl{display:flex;gap:4px;padding:8px 10px 8px 0;justify-content:flex-end;align-items:flex-start}
+.cb{width:24px;height:24px;display:grid;place-items:center;background:#fff;border:1px solid #d3cfdc;color:#8d879a;padding:0;opacity:0;transition:opacity .12s}
+.row:hover .cb,.head:hover .cb,.cb.on{opacity:1}
+.cb:hover{border-color:var(--accent);color:var(--accent)}
+.cb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.row.locked .lab{color:var(--accent)}
+/* 키워드 칩 */
+.chips{display:flex;flex-wrap:wrap;gap:6px 6px}
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;margin:-1px 0;padding:0 9px;border:1px solid #d3cfdc;background:#fff;font-size:13px;line-height:22px;white-space:nowrap}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip .d{width:5px;height:5px;background:var(--accent);flex:none}
+.chip.t-m{color:#7d4a4a}
+.chip.t-m .d{background:#b77a7a}
+.chip.basic .d{background:#c8c3d3}
+/* 주변인물 */
+.ppl{display:flex;flex-direction:column;gap:4px}
+.pp b{font-weight:700}
+.pp .tg{display:inline-block;margin-right:6px;padding:0 5px;font-size:11px;line-height:18px;border:1px solid var(--line);color:var(--muted);vertical-align:1px}
+.pp .tg.p{color:var(--accent);border-color:#cfc6e3}
+.pp .tg.n{color:#a05252;border-color:#e6cccc}
+.brief{font-size:14px;line-height:24px}
+/* 키워드 뜻 */
+#pop{position:fixed;z-index:20;width:260px;background:#fff;border:1px solid var(--ink);padding:12px 14px;box-shadow:0 6px 20px rgba(30,20,50,.14)}
+#pop .w{font-size:15px;font-weight:700}
+#pop .s{margin-left:6px;font-size:11px;font-weight:400;color:var(--muted)}
+#pop .m{margin-top:6px;font-size:13px;line-height:20px;word-break:keep-all}
+#pop .b{display:flex;gap:4px;margin-top:10px}
+#pop .b .sb{text-align:center;padding:5px 0;font-size:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:8px 14px;z-index:30;pointer-events:none}
+
+/* ── 휴대폰 ── */
+@media (max-width:760px){
+  #app{display:block;height:auto}
+  html,body{height:auto}
+  #side{width:auto;border-right:0;border-bottom:1px solid var(--edge);padding:12px 12px 14px;overflow:visible}
+  .brand{justify-content:space-between}
+  .mtop{display:flex;gap:6px}
+  .h{margin-top:12px}
+  .worlds{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .worlds .sb{width:auto;padding:5px 9px;font-size:12px}
+  #roll{margin-top:12px}
+  .foot{display:none}
+  #main{overflow:visible}
+  #sheet{padding:12px 0 40px}
+  .card{border-left:0;border-right:0}
+  .head{padding:16px 0 14px 12px}
+  .nmnote,.sub{padding-right:12px}
+  .tip,#side #savedwrap{display:none}
+  #savedM{display:block!important;padding:0 12px}
+  #savedM .sv .x{opacity:1}
+  .nm{font-size:22px;line-height:30px}
+  .row{grid-template-columns:76px 1fr 56px}
+  .lab{padding-left:12px}
+  .cb{opacity:1}
+}
+@media (min-width:761px){ .mtop{display:none} }
+@media print{ #side,.ctl,#pop{display:none!important} #app,#main{display:block;height:auto;overflow:visible} body{background:#fff} #sheet{padding:0} }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><div><b>CHCH</b> <span>캐릭터 메이커</span></div>
+      <div class="mtop"><button class="iconbtn" data-act="reload" title="새로고침">↻</button><button class="iconbtn" data-act="install" title="앱 설치" hidden>⤓</button></div></div>
+    <div class="h">세계관</div>
+    <div class="worlds" id="worlds"></div>
+    <div class="h">성별</div>
+    <div class="seg" id="genders"></div>
+    <button id="roll" data-act="roll"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="1.5" width="13" height="13"/><circle cx="5" cy="5" r="1" fill="currentColor" stroke="none"/><circle cx="11" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/></svg>새로 뽑기</button>
+    <p class="tip">잠근 칸(자물쇠)은 그대로 두고 나머지만 다시 뽑아요. 칸을 눌러 직접 고치면 자동으로 잠겨요.</p>
+    <div class="acts"><button class="sb" data-act="save">보관하기</button><button class="sb" data-act="copy">복사하기</button><button class="sb" data-act="unlock">잠금 풀기</button></div>
+    <div id="savedwrap"><div class="h">보관함 <span class="savedn"></span></div><div id="saved" class="savedl"></div></div>
+    <div id="ditinote"></div>
+    <div class="spacer"></div>
+    <div class="foot"><button class="iconbtn" data-act="reload" title="새로고침">↻</button><button class="iconbtn" data-act="install" title="앱 설치" hidden>⤓</button></div>
+  </aside>
+  <main id="main"><div id="sheet"></div><div id="savedM" hidden><div class="h">보관함 <span class="savedn"></span></div><div class="savedl"></div></div></main>
+</div>
+<div id="pop" hidden></div>
+<div id="toast" hidden></div>
+<script>
+(() => {
+  const D = CHCH_DATA, {G} = CHCH_GEN;
+  const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const IC = {
+    lock: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="5.5" width="8" height="5.5"/><path d="M4 5.5V3.8a2 2 0 0 1 4 0v1.7"/></svg>',
+    open: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="5.5" width="8" height="5.5"/><path d="M4 5.5V3.8a2 2 0 0 1 3.9-.6"/></svg>',
+    dice: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M10.2 4.6A4.4 4.4 0 0 0 2 4.2M1.8 7.4A4.4 4.4 0 0 0 10 7.8"/><path d="M2 1.6v2.8h2.8M10 10.4V7.6H7.2"/></svg>',
+    x: '<svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.3"><path d="M2 2l6 6M8 2l-6 6"/></svg>'};
+  const WORLDS = Object.keys(D.W), GENDERS = [['m', '남성'], ['f', '여성'], ['r', '무작위']];
+
+  /* 칸 목록: prps 인물 설계서와 같은 순서 */
+  const SECS = [
+    ['인물 설계서', [['race', '종족', c => !!c.W.race], ['age', '나이'], ['gender', '성별'], ['status', '신분·배경'], ['job', '직업'], ['origin', '출신'], ['family', '가족']]],
+    ['겉모습', [['hair', '머리'], ['eye', '눈'], ['face', '얼굴'], ['height', '키'], ['build', '체격'], ['body', '신체 특징'], ['outfit', '옷차림'], ['item', '소지품'], ['voice', '목소리'], ['speech', '말투'], ['image', '이미지']]],
+    ['속마음', [['kw', '성격 키워드'], ['strength', '강점'], ['weak', '약점'], ['value', '가치관'], ['desire', '욕망'], ['fear', '두려움'], ['secret', '비밀']]],
+    ['능력', [['ability', '능력'], ['skill', '특기']]],
+    ['취향과 습관', [['like', '좋아하는 것'], ['dislike', '싫어하는 것'], ['hobby', '취미'], ['habit', '습관'], ['quirk', '버릇 키워드']]],
+    ['과거와 관계', [['growth', '성장 과정'], ['event', '중요한 사건'], ['wound', '상처'], ['people', '주변 인물']]],
+    ['연보용 간략 프로필', [['brief', '프로필']]]];
+  const ORDER = ['race', 'status', 'job', 'age', 'name', 'origin', 'family', 'hair', 'eye', 'face', 'height', 'build', 'body', 'outfit', 'item', 'voice', 'speech', 'image', 'kw', 'strength', 'weak', 'value', 'desire', 'fear', 'secret', 'ability', 'skill', 'like', 'dislike', 'hobby', 'habit', 'quirk', 'growth', 'event', 'wound', 'people', 'brief'];
+  const LABEL = Object.fromEntries(SECS.flatMap(s => s[1].map(r => [r[0], r[1]])));
+  const CHIPS = ['kw', 'quirk'];
+
+  /* 상태: 지금 캐릭터는 localStorage에 두고, 보관함도 localStorage */
+  const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  let S = LS('chch:cur') || {wk: 'kr', gin: 'r', g: 'm', ch: {}, lock: {}, id: null};
+  let saved = LS('chch:saved') || [];
+  const ctx = () => ({W: D.W[S.wk], wk: S.wk, g: S.g, ch: S.ch});
+  const persist = () => LS('chch:cur', S);
+
+  function genOne(k, c) {
+    if (k === 'race' && !c.W.race) { c.ch.race = ''; return; }
+    if (k === 'job') c.ch._agelock = S.lock.age ? c.ch._age : null;
+    c.ch[k] = G[k](c);
+  }
+  function rollAll() {
+    if (S.gin === 'r' && !S.lock.name) S.g = Math.random() < .5 ? 'm' : 'f';
+    else if (S.gin !== 'r') S.g = S.gin;
+    const c = ctx();
+    if (!S.lock.status) delete c.ch._tier;
+    for (const k of ORDER) if (!S.lock[k]) genOne(k, c);
+    S.id = null; persist(); render();
+  }
+  /* 한 칸만 다시: 그 칸에 딸린 칸(이름 ← 나이·신분 등)은 건드리지 않음. 프로필은 안 잠겼으면 따라 바뀜 */
+  function rerollOne(k) {
+    const c = ctx();
+    if (k === 'status') { genOne('status', c); }
+    else genOne(k, c);
+    if (k !== 'brief' && !S.lock.brief) c.ch.brief = G.brief(c);
+    persist(); render();
+  }
+
+  /* ── 그리기 ── */
+  const ctl = k => `<div class="ctl"><button class="cb${S.lock[k] ? ' on' : ''}" data-act="lock" data-k="${k}" title="${S.lock[k] ? '잠금 풀기' : '이 칸 잠그기'}">${S.lock[k] ? IC.lock : IC.open}</button><button class="cb" data-act="one" data-k="${k}" title="이 칸만 다시 뽑기">${IC.dice}</button></div>`;
+  function valHTML(k) {
+    const v = S.ch[k];
+    if (CHIPS.includes(k) && Array.isArray(v)) return `<div class="val chips">${v.map((w, i) => { const K = D.KW.find(x => x.w === w) || {}; return `<button class="chip${K.tone === '-' ? ' t-m' : ''}${K.src === '기본' ? ' basic' : ''}" data-act="kw" data-k="${k}" data-i="${i}"><span class="d"></span>${esc(w)}</button>`; }).join('')}</div>`;
+    if (k === 'people' && Array.isArray(v)) return `<div class="val ppl" contenteditable="plaintext-only" data-k="people">${v.map(p => `<div class="pp"><span class="tg ${p.tone === '+' ? 'p' : p.tone === '-' ? 'n' : ''}">${p.tone === '+' ? '가까운' : p.tone === '-' ? '불편한' : '애매한'}</span><b>${esc(p.rel)}</b> — ${esc(p.name)}(${p.age}세) · ${esc(p.adj)} 사람.${p.note ? ' ' + esc(p.note) + '.' : ''}</div>`).join('')}</div>`;
+    if (k === 'gender') return `<div class="val">${S.g === 'f' ? '여성' : '남성'}</div>`;
+    return `<div class="val${k === 'brief' ? ' brief' : ''}" contenteditable="plaintext-only" data-k="${k}">${esc(Array.isArray(v) ? v.join(', ') : v)}</div>`;
+  }
+  function render() {
+    const c = ctx(), ch = S.ch, W = c.W;
+    $('#worlds').innerHTML = WORLDS.map(k => `<button class="sb${k === S.wk ? ' on' : ''}" data-act="world" data-k="${k}">${D.W[k].name}</button>`).join('');
+    $('#genders').innerHTML = GENDERS.map(([k, l]) => `<button class="sb${k === S.gin ? ' on' : ''}" data-act="gender" data-k="${k}">${l}</button>`).join('');
+    if (!ch.name) { $('#sheet').innerHTML = ''; return; }
+    const sub = [W.name, S.g === 'f' ? '여성' : '남성', ch._age != null ? ch._age + '세' : '', ch.job].filter(Boolean).map(esc).join(' · ');
+    let h = `<div class="card"><div class="head${S.lock.name ? ' locked' : ''}"><div class="nm" contenteditable="plaintext-only" data-k="name">${esc(ch.name)}</div>${ctl('name')}<div class="nmnote">${esc(ch._name ? ch._name.note : '')}</div><div class="sub">${sub}</div></div>`;
+    for (const [t, rows] of SECS) {
+      const rs = rows.filter(r => !r[2] || r[2](c));
+      h += `<section class="sec"><div class="st">${t}${t === '속마음' ? '<i>키워드를 누르면 뜻이 나와요</i>' : ''}</div>`;
+      for (const [k, l] of rs) h += `<div class="row${S.lock[k] ? ' locked' : ''}" data-row="${k}"><div class="lab">${l}</div>${valHTML(k)}${k === 'gender' ? '<div class="ctl"></div>' : ctl(k)}</div>`;
+      h += '</section>';
+    }
+    $('#sheet').innerHTML = h + '</div>';
+    renderSaved();
+  }
+  function renderSaved() {
+    document.querySelectorAll('.savedn').forEach(e => e.textContent = saved.length ? saved.length : '');
+    const html = saved.length ? saved.map(s => `<div class="sv${s.id === S.id ? ' cur' : ''}" data-act="open" data-id="${s.id}" role="button"><span class="t"><span class="n">${esc(s.ch.name)}</span><span class="m">${esc(D.W[s.wk].name)} · ${esc(s.ch.job || '')}</span></span><button class="x" data-act="del" data-id="${s.id}" title="보관함에서 지우기">${IC.x}</button></div>`).join('') : '<div class="empty">아직 보관한 캐릭터가 없어요</div>';
+    document.querySelectorAll('.savedl').forEach(e => e.innerHTML = html);
+  }
+  const toast = t => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 1600); };
+
+  /* ── 키워드 뜻 ── */
+  function showPop(btn) {
+    const k = btn.dataset.k, i = +btn.dataset.i, w = S.ch[k][i], K = D.KW.find(x => x.w === w) || {};
+    const p = $('#pop');
+    p.innerHTML = `<div class="w">${esc(w)}<span class="s">${K.src === 'diti' ? 'diti 단어장' : '기본 단어'}${K.cat ? ' · ' + K.cat : ''}</span></div><div class="m">${esc(K.m || '쉬운 성격어라 따로 뜻을 적지 않았어요.')}</div><div class="b"><button class="sb" data-act="kwone" data-k="${k}" data-i="${i}">이 단어만 바꾸기</button></div>`;
+    p.hidden = false;
+    const r = btn.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
+    let x = Math.min(r.left, innerWidth - pw - 8), y = r.bottom + 6;
+    if (y + ph > innerHeight - 8) y = r.top - ph - 6;
+    p.style.left = Math.max(8, x) + 'px'; p.style.top = Math.max(8, y) + 'px';
+  }
+  const hidePop = () => $('#pop').hidden = true;
+
+  /* ── 복사: prps 인물 설계서에 옮겨 적기 좋은 글 ── */
+  function asText() {
+    const c = ctx(), ch = S.ch, L = [`${ch.name}${ch._name ? '  (' + ch._name.note + ')' : ''}`, ''];
+    for (const [t, rows] of SECS) {
+      L.push(`■ ${t}`);
+      for (const [k, l, cond] of rows) {
+        if (cond && !cond(c)) continue;
+        let v = ch[k];
+        if (k === 'gender') v = S.g === 'f' ? '여성' : '남성';
+        else if (k === 'people' && Array.isArray(v)) v = v.map(p => `${p.rel} — ${p.name}(${p.age}세) · ${p.adj} 사람.${p.note ? ' ' + p.note + '.' : ''}`).join('\n  ');
+        else if (CHIPS.includes(k) && Array.isArray(v)) v = v.join(', ');
+        L.push(k === 'brief' ? v : `${l}: ${v}`);
+      }
+      L.push('');
+    }
+    return L.join('\n').trim();
+  }
+
+  /* ── 누르기 ── */
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]');
+    if (!e.target.closest('#pop') && !(b && b.dataset.act === 'kw')) hidePop();
+    if (!b) return;
+    const a = b.dataset.act, k = b.dataset.k;
+    if (a === 'world') { if (k !== S.wk) { S.wk = k; rollAll(); } }
+    else if (a === 'gender') { S.gin = k; rollAll(); }
+    else if (a === 'roll') rollAll();
+    else if (a === 'lock') { S.lock[k] = !S.lock[k]; persist(); render(); }
+    else if (a === 'one') { S.lock[k] = false; rerollOne(k); }
+    else if (a === 'kw') { e.stopPropagation(); const p = $('#pop'); if (!p.hidden && p.dataset.at === k + b.dataset.i) { hidePop(); p.dataset.at = ''; } else { showPop(b); p.dataset.at = k + b.dataset.i; } }
+    else if (a === 'kwone') { const i = +b.dataset.i, cur = S.ch[k].slice(); cur[i] = G[k].one(ctx(), cur, i); S.ch[k] = cur; S.lock[k] = true; if (!S.lock.brief) S.ch.brief = G.brief(ctx()); persist(); render(); const nb = document.querySelector(`[data-act="kw"][data-k="${k}"][data-i="${i}"]`); if (nb) { showPop(nb); $('#pop').dataset.at = k + i; } }
+    else if (a === 'unlock') { S.lock = {}; persist(); render(); toast('잠금을 모두 풀었어요'); }
+    else if (a === 'copy') { try { await navigator.clipboard.writeText(asText()); toast('복사했어요'); } catch (er) { toast('복사가 안 됐어요'); } }
+    else if (a === 'save') {
+      if (!S.ch.name) return;
+      const rec = {id: S.id || Date.now().toString(36), at: Date.now(), wk: S.wk, g: S.g, ch: JSON.parse(JSON.stringify(S.ch))};
+      const i = saved.findIndex(x => x.id === rec.id);
+      if (i >= 0) saved[i] = rec; else saved.unshift(rec);
+      S.id = rec.id; LS('chch:saved', saved); persist(); renderSaved(); toast(i >= 0 ? '보관함의 캐릭터를 고쳐 저장했어요' : '보관함에 넣었어요');
+    }
+    else if (a === 'open') { if (e.target.closest('[data-act="del"]')) return; const r = saved.find(x => x.id === b.dataset.id); if (!r) return;  S = {wk: r.wk, gin: r.g, g: r.g, ch: JSON.parse(JSON.stringify(r.ch)), lock: {}, id: r.id}; persist(); render(); if (innerWidth > 760) $('#main').scrollTop = 0; else scrollTo(0, 0); }
+    else if (a === 'del') { e.stopPropagation(); const r = saved.find(x => x.id === b.dataset.id); if (!r || !confirm(`'${r.ch.name}'을(를) 보관함에서 지울까요?`)) return; saved = saved.filter(x => x.id !== r.id); if (S.id === r.id) S.id = null; LS('chch:saved', saved); persist(); renderSaved(); }
+    else if (a === 'reload') location.reload();
+    else if (a === 'install') { if (window._bip) { window._bip.prompt(); window._bip = null; document.querySelectorAll('[data-act="install"]').forEach(x => x.hidden = true); } }
+  });
+  /* 직접 고치기: 고친 칸은 자동으로 잠금 */
+  let edT;
+  document.addEventListener('input', e => {
+    const el = e.target.closest('[contenteditable][data-k]'); if (!el) return;
+    const k = el.dataset.k; S.ch[k] = el.innerText.replace(/\n+$/, ''); S.lock[k] = true;
+    el.closest('.row, .head')?.classList.add('locked');
+    const lb = el.closest('.row, .head')?.querySelector('[data-act="lock"]'); if (lb) { lb.classList.add('on'); lb.innerHTML = IC.lock; }
+    clearTimeout(edT); edT = setTimeout(() => { if (k !== 'brief' && !S.lock.brief) { S.ch.brief = G.brief(ctx()); const bv = document.querySelector('[data-k="brief"]'); if (bv && document.activeElement !== bv) bv.textContent = S.ch.brief; } persist(); }, 500);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.nm')) { e.preventDefault(); e.target.blur(); } if (e.key === 'Escape') hidePop(); });
+  $('#main').addEventListener('scroll', hidePop, {passive: true});
+
+  /* 설치 버튼: 크롬이 허락할 때만 */
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); window._bip = e; document.querySelectorAll('[data-act="install"]').forEach(x => x.hidden = false); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  /* diti에 '성격'·'외모'·'버릇' 태그를 단 단어는 로그인돼 있으면 자동으로 보탬 */
+  async function ditiMerge() {
+    try {
+      if (!window.Core || !Core.ses()) { $('#ditinote').textContent = `diti 키워드 ${D.KW.filter(k => k.src === 'diti').length}개`; return; }
+      const r = await Core.rest('diti_words?select=word,meaning,tags&tags=ov.' + encodeURIComponent('{성격,외모,버릇,인물}'));
+      if (!r.ok) throw 0;
+      const rows = await r.json(), base = w => w.replace(/\(.*?\)/g, '').trim();
+      let n = 0;
+      for (const x of rows) {
+        const w = base(x.word); if (!w || D.KW.some(k => base(k.w) === w || k.w.startsWith(w))) continue;
+        const cat = (x.tags || []).includes('성격') ? '성격' : (x.tags || []).includes('외모') ? '외모' : (x.tags || []).includes('버릇') ? '버릇' : '인물';
+        D.KW.push({w, cat, tone: '0', m: (x.meaning || '').replace(/^1\.\s*/, '').split(' / 2.')[0], src: 'diti'}); n++;
+      }
+      $('#ditinote').textContent = `diti 키워드 ${D.KW.filter(k => k.src === 'diti').length}개${n ? ` (새로 태그한 ${n}개 포함)` : ''}`;
+    } catch (e) { $('#ditinote').textContent = `diti 키워드 ${D.KW.filter(k => k.src === 'diti').length}개`; }
+  }
+
+  if (!S.ch || !S.ch.name || !D.W[S.wk]) { S = {wk: S.wk && D.W[S.wk] ? S.wk : 'kr', gin: 'r', g: 'm', ch: {}, lock: {}, id: null}; rollAll(); } else render();
+  ditiMerge();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "id": "chch",
+  "name": "CHCH 캐릭터 메이커",
+  "short_name": "CHCH",
+  "description": "세계관과 성별만 고르면 캐릭터를 무작위로 만들어 주는 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ecebf1",
+  "theme_color": "#f5f4f8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "related_applications": [
+    { "platform": "webapp", "url": "https://jjojjolonglong-sudo.github.io/chch/manifest.webmanifest" }
+  ]
+}
