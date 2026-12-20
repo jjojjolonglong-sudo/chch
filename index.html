@@ -12,6 +12,7 @@
 <script src="data.js"></script>
 <script src="data2.js"></script>
 <script src="data3.js"></script>
+<script src="data4.js"></script>
 <script src="gen.js"></script>
 <style>
 /* CHCH — 캐릭터 메이커. prps 계열(각진 모서리, 1px 선, 차가운 회색) + 자두색 포인트 */
@@ -40,6 +41,8 @@ svg{display:block}
 .sb.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .seg{display:flex}
 .seg .sb{text-align:center;padding:6px 0}
+.names{display:flex;flex-wrap:wrap;gap:4px}
+.names .sb{width:auto;padding:4px 8px;font-size:12px;line-height:16px}
 .seg .sb+.sb{margin-left:-1px}
 .seg .sb.on{position:relative;z-index:1}
 #roll{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;background:var(--accent);border:1px solid var(--accent);color:#fff;font-size:14px;font-weight:700;letter-spacing:.04em}
@@ -70,10 +73,10 @@ svg{display:block}
 .card{background:#fff;border:1px solid var(--edge)}
 .head{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:20px 0 16px 20px;border-bottom:1px solid var(--edge)}
 .nm{font-size:26px;line-height:34px;font-weight:700;letter-spacing:.02em;outline:none;min-height:34px;word-break:keep-all}
-.nmnote{grid-column:1;margin-top:4px;font-size:12px;line-height:18px;color:var(--accent)}
+.nmnote{grid-column:1;margin-top:4px;font-size:12px;line-height:18px;color:var(--accent);word-break:keep-all}
 .sub{grid-column:1;margin-top:8px;font-size:13px;line-height:20px;color:var(--muted)}
 .head .ctl{grid-row:1;grid-column:2;align-self:center;padding:0 10px 0 0}
-.nmnote,.sub{padding-right:20px}
+.nmnote,.sub{padding-right:20px;word-break:keep-all}
 .sec{border-bottom:1px solid var(--edge)}
 .sec:last-child{border-bottom:0}
 .st{display:flex;align-items:center;padding:0 12px;height:30px;background:var(--lab);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.08em;color:#4b4558}
@@ -155,6 +158,8 @@ svg{display:block}
     <div class="worlds" id="worlds"></div>
     <div class="h">성별</div>
     <div class="seg" id="genders"></div>
+    <div class="h">이름풍</div>
+    <div class="names" id="names"></div>
     <button id="roll" data-act="roll"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="1.5" width="13" height="13"/><circle cx="5" cy="5" r="1" fill="currentColor" stroke="none"/><circle cx="11" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/></svg>새로 뽑기</button>
     <p class="tip">잠근 칸(자물쇠)은 그대로 두고 나머지만 다시 뽑아요. 칸을 눌러 직접 고치면 자동으로 잠겨요.</p>
     <div class="acts"><button class="sb" data-act="save">보관하기</button><button class="sb" data-act="copy">복사하기</button><button class="sb" data-act="unlock">잠금 풀기</button></div>
@@ -195,7 +200,7 @@ svg{display:block}
   const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
   let S = LS('chch:cur') || {wk: 'kr', gin: 'r', g: 'm', ch: {}, lock: {}, id: null};
   let saved = LS('chch:saved') || [];
-  const ctx = () => ({W: D.W[S.wk], wk: S.wk, g: S.g, ch: S.ch});
+  const ctx = () => ({W: D.W[S.wk], wk: S.wk, g: S.g, ch: S.ch, nin: S.nin || 'auto'});
   const persist = () => LS('chch:cur', S);
 
   function genOne(k, c) {
@@ -232,6 +237,7 @@ svg{display:block}
   function render() {
     const c = ctx(), ch = S.ch, W = c.W;
     $('#worlds').innerHTML = WORLDS.map(k => `<button class="sb${k === S.wk ? ' on' : ''}" data-act="world" data-k="${k}">${D.W[k].name}</button>`).join('');
+    $('#names').innerHTML = D.NAME_STYLES.map(([k, l]) => `<button class="sb${k === (S.nin || 'auto') ? ' on' : ''}" data-act="nstyle" data-k="${k}">${l}</button>`).join('');
     $('#genders').innerHTML = GENDERS.map(([k, l]) => `<button class="sb${k === S.gin ? ' on' : ''}" data-act="gender" data-k="${k}">${l}</button>`).join('');
     if (!ch.name) { $('#sheet').innerHTML = ''; return; }
     const sub = [W.name, S.g === 'f' ? '여성' : '남성', ch._age != null ? ch._age + '세' : '', ch.job].filter(Boolean).map(esc).join(' · ');
@@ -291,6 +297,7 @@ svg{display:block}
     const a = b.dataset.act, k = b.dataset.k;
     if (a === 'world') { if (k !== S.wk) { S.wk = k; rollAll(); } }
     else if (a === 'gender') { S.gin = k; rollAll(); }
+    else if (a === 'nstyle') { S.nin = k; const c = ctx(); for (const f of ['name', 'people']) if (!S.lock[f]) genOne(f, c); if (!S.lock.brief) c.ch.brief = G.brief(c); persist(); render(); }
     else if (a === 'roll') rollAll();
     else if (a === 'lock') { S.lock[k] = !S.lock[k]; persist(); render(); }
     else if (a === 'one') { S.lock[k] = false; rerollOne(k); }
