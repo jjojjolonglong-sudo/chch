@@ -141,10 +141,12 @@ G.image = c => `${pick(D.IMAGE_ANI)} 같은 사람 · 어울리는 색은 ${pick
 
 /* 성격 키워드: 좋은 쪽 둘 + 그늘 하나 + 기질 하나. diti 단어를 더 자주(80%) */
 const KWP = (cats, tones) => D.KW.filter(k => cats.includes(k.cat) && tones.includes(k.tone));
-function kwPick(cats, tones, not) {
+function kwPick(cats, tones, not) {   // diti 55% · 영상 인물 25% · 기본 20% (없는 쪽은 건너뜀)
   const all = KWP(cats, tones).filter(k => !not.includes(k.w));
-  const dt = all.filter(k => k.src !== '기본'), bs = all.filter(k => k.src === '기본');
-  return (rnd() < .8 && dt.length ? pick(dt) : pick(bs.length ? bs : dt)).w;
+  const g = {diti: all.filter(k => k.src === 'diti'), mv: all.filter(k => k.src === '영상'), bs: all.filter(k => k.src === '기본')};
+  const w = [['diti', .55], ['mv', .25], ['bs', .2]].filter(([k]) => g[k].length);
+  if (!w.length) return pick(D.KW.filter(k => cats.includes(k.cat))).w;
+  return pick(g[wpick(w)]).w;
 }
 G.kw = c => {
   const out = [];
@@ -223,6 +225,15 @@ G.people = c => {
 /* 연보용 간략 프로필: 다른 칸을 모아 두세 문장으로 */
 const stem = w => w.endsWith('다') ? w.slice(0, -1) : w;
 const isN = w => /적$/.test(w);
+/* '아낀다'처럼 동사로 끝나면 '아끼고', '조용하다'면 '조용하고', '냉소적'이면 '냉소적이고' */
+const conj = (w, suf) => {
+  if (isN(w)) return w + '이' + suf;
+  if (!/다$/.test(w)) return w + (jong(w) ? '이' : '') + suf;
+  if (/는다$/.test(w)) return w.slice(0, -2) + suf;
+  const p = w.slice(-2, -1), c = p.charCodeAt(0);
+  if (c >= 0xAC00 && (c - 0xAC00) % 28 === 4) { const q = p === '든' ? '들' : String.fromCharCode(c - 4); return w.slice(0, -2) + q + suf; }
+  return stem(w) + suf;
+};
 G.brief = c => {
   const ch = c.ch, kw = Array.isArray(ch.kw) ? ch.kw : null;
   const age = ch._age != null ? (ch.race && LONG.test(ch.race) ? '외견 ' + ch._age + '세' : ch._age + '세') : '';
@@ -236,7 +247,7 @@ G.brief = c => {
   const pre = [age, race.trim()].filter(Boolean).join(' '), s1 = pre ? `${pre}, ${who}.` : `${who}.`;
   let s2 = '';
   if (kw && kw.length >= 3) {
-    const [a, b, n] = kw, A = isN(a) ? a + '이고' : stem(a) + '고', B = isN(b) ? b + '이지만' : stem(b) + '지만';
+    const [a, b, n] = kw, A = conj(a, '고'), B = conj(b, '지만');
     const N = isN(n) ? n + '이라는' : /(이|로)다$/.test(n) ? n.slice(0, -1) + '라는' : /다$/.test(n) ? n + '는' : n + '라는';
     s2 = ` ${A} ${B}, ${N} 말도 듣는다.`;
     if (kw[3]) s2 += ` ${josa(kw[3], '이', '가')} 두드러진다.`;

@@ -11,6 +11,7 @@
 <script src="https://jjojjolonglong-sudo.github.io/mnmn/core.v1.js" data-app="chch"></script>
 <script src="data.js"></script>
 <script src="data2.js"></script>
+<script src="data3.js"></script>
 <script src="gen.js"></script>
 <style>
 /* CHCH — 캐릭터 메이커. prps 계열(각진 모서리, 1px 선, 차가운 회색) + 자두색 포인트 */
@@ -96,6 +97,10 @@ svg{display:block}
 .chip.t-m{color:#7d4a4a}
 .chip.t-m .d{background:#b77a7a}
 .chip.basic .d{background:#c8c3d3}
+.chip.film .d{background:#3d8a86}
+#pop .f{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;line-height:18px;color:var(--muted);word-break:keep-all}
+#pop .w+.f{border-top:0;padding-top:0;margin-top:6px}
+#pop .f b{display:block;font-weight:400;color:#3d8a86;margin-bottom:2px}
 /* 주변인물 */
 .ppl{display:flex;flex-direction:column;gap:4px}
 .pp b{font-weight:700}
@@ -219,7 +224,7 @@ svg{display:block}
   const ctl = k => `<div class="ctl"><button class="cb${S.lock[k] ? ' on' : ''}" data-act="lock" data-k="${k}" title="${S.lock[k] ? '잠금 풀기' : '이 칸 잠그기'}">${S.lock[k] ? IC.lock : IC.open}</button><button class="cb" data-act="one" data-k="${k}" title="이 칸만 다시 뽑기">${IC.dice}</button></div>`;
   function valHTML(k) {
     const v = S.ch[k];
-    if (CHIPS.includes(k) && Array.isArray(v)) return `<div class="val chips">${v.map((w, i) => { const K = D.KW.find(x => x.w === w) || {}; return `<button class="chip${K.tone === '-' ? ' t-m' : ''}${K.src === '기본' ? ' basic' : ''}" data-act="kw" data-k="${k}" data-i="${i}"><span class="d"></span>${esc(w)}</button>`; }).join('')}</div>`;
+    if (CHIPS.includes(k) && Array.isArray(v)) return `<div class="val chips">${v.map((w, i) => { const K = D.KW.find(x => x.w === w) || {}; return `<button class="chip${K.tone === '-' ? ' t-m' : ''}${K.src === '기본' ? ' basic' : ''}${K.src === '영상' ? ' film' : ''}" data-act="kw" data-k="${k}" data-i="${i}"><span class="d"></span>${esc(w)}</button>`; }).join('')}</div>`;
     if (k === 'people' && Array.isArray(v)) return `<div class="val ppl" contenteditable="plaintext-only" data-k="people">${v.map(p => `<div class="pp"><span class="tg ${p.tone === '+' ? 'p' : p.tone === '-' ? 'n' : ''}">${p.tone === '+' ? '가까운' : p.tone === '-' ? '불편한' : '애매한'}</span><b>${esc(p.rel)}</b> — ${esc(p.name)}(${p.age}세) · ${esc(p.adj)} 사람.${p.note ? ' ' + esc(p.note) + '.' : ''}</div>`).join('')}</div>`;
     if (k === 'gender') return `<div class="val">${S.g === 'f' ? '여성' : '남성'}</div>`;
     return `<div class="val${k === 'brief' ? ' brief' : ''}" contenteditable="plaintext-only" data-k="${k}">${esc(Array.isArray(v) ? v.join(', ') : v)}</div>`;
@@ -251,7 +256,7 @@ svg{display:block}
   function showPop(btn) {
     const k = btn.dataset.k, i = +btn.dataset.i, w = S.ch[k][i], K = D.KW.find(x => x.w === w) || {};
     const p = $('#pop');
-    p.innerHTML = `<div class="w">${esc(w)}<span class="s">${K.src === 'diti' ? 'diti 단어장' : '기본 단어'}${K.cat ? ' · ' + K.cat : ''}</span></div><div class="m">${esc(K.m || '쉬운 성격어라 따로 뜻을 적지 않았어요.')}</div><div class="b"><button class="sb" data-act="kwone" data-k="${k}" data-i="${i}">이 단어만 바꾸기</button></div>`;
+    p.innerHTML = `<div class="w">${esc(w)}<span class="s">${K.src === 'diti' ? 'diti 단어장' : K.src === '영상' ? '영상 속 인물' : '기본 단어'}${K.cat ? ' · ' + K.cat : ''}</span></div>${K.m ? `<div class="m">${esc(K.m)}</div>` : K.film ? '' : '<div class="m">쉬운 성격어라 따로 뜻을 적지 않았어요.</div>'}${K.film ? `<div class="f"><b>이런 인물에게서</b>${K.film.slice(0, 5).map(esc).join('<br>')}${K.film.length > 5 ? `<br>외 ${K.film.length - 5}명` : ''}</div>` : ''}<div class="b"><button class="sb" data-act="kwone" data-k="${k}" data-i="${i}">이 단어만 바꾸기</button></div>`;
     p.hidden = false;
     const r = btn.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
     let x = Math.min(r.left, innerWidth - pw - 8), y = r.bottom + 6;
@@ -324,7 +329,7 @@ svg{display:block}
   /* diti에 '성격'·'외모'·'버릇' 태그를 단 단어는 로그인돼 있으면 자동으로 보탬 */
   async function ditiMerge() {
     try {
-      if (!window.Core || !Core.ses()) { $('#ditinote').textContent = `diti 키워드 ${D.KW.filter(k => k.src === 'diti').length}개`; return; }
+      if (!window.Core || !Core.ses()) { $('#ditinote').textContent = `diti 키워드 ${D.KW.filter(k => k.src === 'diti').length}개 · 영상 인물 키워드 ${D.KW.filter(k => k.film).length}개`; return; }
       const r = await Core.rest('diti_words?select=word,meaning,tags&tags=ov.' + encodeURIComponent('{성격,외모,버릇,인물}'));
       if (!r.ok) throw 0;
       const rows = await r.json(), base = w => w.replace(/\(.*?\)/g, '').trim();
@@ -334,8 +339,8 @@ svg{display:block}
         const cat = (x.tags || []).includes('성격') ? '성격' : (x.tags || []).includes('외모') ? '외모' : (x.tags || []).includes('버릇') ? '버릇' : '인물';
         D.KW.push({w, cat, tone: '0', m: (x.meaning || '').replace(/^1\.\s*/, '').split(' / 2.')[0], src: 'diti'}); n++;
       }
-      $('#ditinote').textContent = `diti 키워드 ${D.KW.filter(k => k.src === 'diti').length}개${n ? ` (새로 태그한 ${n}개 포함)` : ''}`;
-    } catch (e) { $('#ditinote').textContent = `diti 키워드 ${D.KW.filter(k => k.src === 'diti').length}개`; }
+      $('#ditinote').textContent = `diti 키워드 ${D.KW.filter(k => k.src === 'diti').length}개${n ? ` (새로 태그한 ${n}개 포함)` : ''} · 영상 인물 키워드 ${D.KW.filter(k => k.film).length}개`;
+    } catch (e) { $('#ditinote').textContent = `diti 키워드 ${D.KW.filter(k => k.src === 'diti').length}개 · 영상 인물 키워드 ${D.KW.filter(k => k.film).length}개`; }
   }
 
   if (!S.ch || !S.ch.name || !D.W[S.wk]) { S = {wk: S.wk && D.W[S.wk] ? S.wk : 'kr', gin: 'r', g: 'm', ch: {}, lock: {}, id: null}; rollAll(); } else render();
