@@ -329,7 +329,7 @@ svg{display:block}
       const rows = await r.json(), base = w => w.replace(/\(.*?\)/g, '').trim();
       let n = 0;
       for (const x of rows) {
-        const w = base(x.word); if (!w || D.KW.some(k => base(k.w) === w || k.w.startsWith(w))) continue;
+        const w = base(x.word); if (!w || w === '에고이즘' || D.KW.some(k => base(k.w) === w || k.w.startsWith(w))) continue;   // 에고이즘은 앱에서 '이기적'
         const cat = (x.tags || []).includes('성격') ? '성격' : (x.tags || []).includes('외모') ? '외모' : (x.tags || []).includes('버릇') ? '버릇' : '인물';
         D.KW.push({w, cat, tone: '0', m: (x.meaning || '').replace(/^1\.\s*/, '').split(' / 2.')[0], src: 'diti'}); n++;
       }
