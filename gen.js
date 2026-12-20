@@ -191,7 +191,7 @@ G.ability = c => {
 };
 const SKILL = S => S.split('|');
 const SKILLS = SKILL('요리|바느질|암산|성대모사|그림|승마|거짓말|소매치기|휘파람|춤|노래|글씨|정리정돈|길 찾기|흥정|잠입|위로하기|술이 세다|자물쇠 따기|변장|흉내 내기|응급처치|사람 얼굴 기억하기|빨리 달리기|손님 접대|화술|점 보기|동물 다루기|악기|수영|체스|카드 속임수|정보 수집|아이 달래기|잠 안 자고 버티기');
-G.skill = c => sample(SKILLS, 2).join(', ');
+G.skill = c => sample(SKILLS.concat(D.SKILLS_ADD || []).filter((x, i, a) => a.indexOf(x) === i), 2).join(', ');
 G.like = c => sample((c.W.likeAdd || []).concat(D.LIKE), 3).join(', ');
 G.dislike = c => { const L = (c.ch.like || ''); return sample(D.DISLIKE.filter(x => !L.includes(x)), 2).join(', '); };
 G.hobby = c => sample((c.W.hobbyAdd || []).concat(D.HOBBY), 2).join(', ');
@@ -205,7 +205,7 @@ G.people = c => {
   const age = c.ch._age ?? 25, world = (c.W.rel || []).map(t => {
     const v = /아내|남편/.test(t) ? gv(t, c.g) : anySide(t);
     const tone = /원수|정적|숙적|맞수|추격자|끄나풀|적$/.test(v) ? '-' : /사부|스승|의형제|몸종|호위|전우|파트너|조수|하인|친구|룸메이트|선배|후배|동기|동료|시종|시녀|전속 기사|후견인|사형|사제|사저|사매|관장|사장|주인|이웃|대부/.test(v) ? '+' : '~';
-    return {t: v, g: /아내|누이|어머니|사저|사매|언니|누나|부인|시녀|노부인/.test(v) ? 'f' : /남편|오빠|사형|아버지|시종|대부/.test(v) ? 'm' : '-', tone, age: '-'};
+    return {t: v, g: /아내|누이|어머니|사저|사매|언니|누나|부인|시녀|노부인|약혼녀|하녀장|유모|성녀|황녀/.test(v) ? 'f' : /남편|오빠|사형|아버지|시종|대부/.test(v) ? 'm' : '-', tone, age: '-'};
   });
   const pool = D.REL.concat(world, world);   // 세계관 관계를 조금 더 자주
   const want = ['+', '-', '*'], out = [], used = [];
