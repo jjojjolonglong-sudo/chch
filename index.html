@@ -13,6 +13,7 @@
 <script src="data2.js"></script>
 <script src="data3.js"></script>
 <script src="data4.js"></script>
+<script src="data5.js"></script>
 <script src="gen.js"></script>
 <style>
 /* CHCH — 캐릭터 메이커. prps 계열(각진 모서리, 1px 선, 차가운 회색) + 자두색 포인트 */
@@ -73,6 +74,9 @@ svg{display:block}
 .card{background:#fff;border:1px solid var(--edge)}
 .head{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:20px 0 16px 20px;border-bottom:1px solid var(--edge)}
 .nm{font-size:26px;line-height:34px;font-weight:700;letter-spacing:.02em;outline:none;min-height:34px;word-break:keep-all}
+.nmsp{grid-column:1;margin-top:2px;font-size:15px;line-height:22px;color:var(--ink);letter-spacing:.01em;word-break:keep-all;padding-right:20px}
+.nmsp .l{margin-left:8px;font-size:12px;color:var(--muted)}
+.pp .sp{color:var(--muted)}
 .nmnote{grid-column:1;margin-top:4px;font-size:12px;line-height:18px;color:var(--accent);word-break:keep-all}
 .sub{grid-column:1;margin-top:8px;font-size:13px;line-height:20px;color:var(--muted)}
 .head .ctl{grid-row:1;grid-column:2;align-self:center;padding:0 10px 0 0}
@@ -230,7 +234,7 @@ svg{display:block}
   function valHTML(k) {
     const v = S.ch[k];
     if (CHIPS.includes(k) && Array.isArray(v)) return `<div class="val chips">${v.map((w, i) => { const K = D.KW.find(x => x.w === w) || {}; return `<button class="chip${K.tone === '-' ? ' t-m' : ''}${K.src === '기본' ? ' basic' : ''}${K.src === '영상' ? ' film' : ''}" data-act="kw" data-k="${k}" data-i="${i}"><span class="d"></span>${esc(w)}</button>`; }).join('')}</div>`;
-    if (k === 'people' && Array.isArray(v)) return `<div class="val ppl" contenteditable="plaintext-only" data-k="people">${v.map(p => `<div class="pp"><span class="tg ${p.tone === '+' ? 'p' : p.tone === '-' ? 'n' : ''}">${p.tone === '+' ? '가까운' : p.tone === '-' ? '불편한' : '애매한'}</span><b>${esc(p.rel)}</b> — ${esc(p.name)}(${p.age}세) · ${esc(p.adj)} 사람.${p.note ? ' ' + esc(p.note) + '.' : ''}</div>`).join('')}</div>`;
+    if (k === 'people' && Array.isArray(v)) return `<div class="val ppl" contenteditable="plaintext-only" data-k="people">${v.map(p => `<div class="pp"><span class="tg ${p.tone === '+' ? 'p' : p.tone === '-' ? 'n' : ''}">${p.tone === '+' ? '가까운' : p.tone === '-' ? '불편한' : '애매한'}</span><b>${esc(p.rel)}</b> — ${esc(p.name)}(${p.sp ? `<span class="sp">${esc(p.sp)}</span> · ` : ''}${p.age}세) · ${esc(p.adj)} 사람.${p.note ? ' ' + esc(p.note) + '.' : ''}</div>`).join('')}</div>`;
     if (k === 'gender') return `<div class="val">${S.g === 'f' ? '여성' : '남성'}</div>`;
     return `<div class="val${k === 'brief' ? ' brief' : ''}" contenteditable="plaintext-only" data-k="${k}">${esc(Array.isArray(v) ? v.join(', ') : v)}</div>`;
   }
@@ -241,7 +245,7 @@ svg{display:block}
     $('#genders').innerHTML = GENDERS.map(([k, l]) => `<button class="sb${k === S.gin ? ' on' : ''}" data-act="gender" data-k="${k}">${l}</button>`).join('');
     if (!ch.name) { $('#sheet').innerHTML = ''; return; }
     const sub = [W.name, S.g === 'f' ? '여성' : '남성', ch._age != null ? ch._age + '세' : '', ch.job].filter(Boolean).map(esc).join(' · ');
-    let h = `<div class="card"><div class="head${S.lock.name ? ' locked' : ''}"><div class="nm" contenteditable="plaintext-only" data-k="name">${esc(ch.name)}</div>${ctl('name')}<div class="nmnote">${esc(ch._name ? ch._name.note : '')}</div><div class="sub">${sub}</div></div>`;
+    let h = `<div class="card"><div class="head${S.lock.name ? ' locked' : ''}"><div class="nm" contenteditable="plaintext-only" data-k="name">${esc(ch.name)}</div>${ctl('name')}${ch._name && ch._name.sp ? `<div class="nmsp">${esc(ch._name.sp)}${ch._name.lat ? `<span class="l">${esc(ch._name.lat)}</span>` : ''}</div>` : ''}<div class="nmnote">${esc(ch._name ? ch._name.note : '')}</div><div class="sub">${sub}</div></div>`;
     for (const [t, rows] of SECS) {
       const rs = rows.filter(r => !r[2] || r[2](c));
       h += `<section class="sec"><div class="st">${t}${t === '속마음' ? '<i>키워드를 누르면 뜻이 나와요</i>' : ''}</div>`;
@@ -273,14 +277,14 @@ svg{display:block}
 
   /* ── 복사: prps 인물 설계서에 옮겨 적기 좋은 글 ── */
   function asText() {
-    const c = ctx(), ch = S.ch, L = [`${ch.name}${ch._name ? '  (' + ch._name.note + ')' : ''}`, ''];
+    const c = ctx(), ch = S.ch, L = [`${ch.name}${ch._name && ch._name.sp ? ' · ' + ch._name.sp + (ch._name.lat ? ' (' + ch._name.lat + ')' : '') : ''}${ch._name ? '  (' + ch._name.note + ')' : ''}`, ''];
     for (const [t, rows] of SECS) {
       L.push(`■ ${t}`);
       for (const [k, l, cond] of rows) {
         if (cond && !cond(c)) continue;
         let v = ch[k];
         if (k === 'gender') v = S.g === 'f' ? '여성' : '남성';
-        else if (k === 'people' && Array.isArray(v)) v = v.map(p => `${p.rel} — ${p.name}(${p.age}세) · ${p.adj} 사람.${p.note ? ' ' + p.note + '.' : ''}`).join('\n  ');
+        else if (k === 'people' && Array.isArray(v)) v = v.map(p => `${p.rel} — ${p.name}(${p.sp ? p.sp + ' · ' : ''}${p.age}세) · ${p.adj} 사람.${p.note ? ' ' + p.note + '.' : ''}`).join('\n  ');
         else if (CHIPS.includes(k) && Array.isArray(v)) v = v.join(', ');
         L.push(k === 'brief' ? v : `${l}: ${v}`);
       }
@@ -322,6 +326,7 @@ svg{display:block}
   document.addEventListener('input', e => {
     const el = e.target.closest('[contenteditable][data-k]'); if (!el) return;
     const k = el.dataset.k; S.ch[k] = el.innerText.replace(/\n+$/, ''); S.lock[k] = true;
+    if (k === 'name' && S.ch._name && S.ch._name.sp) { S.ch._name.sp = ''; S.ch._name.lat = ''; document.querySelector('.nmsp')?.remove(); }   // 이름을 직접 고치면 원어 표기는 맞지 않으니 지움
     el.closest('.row, .head')?.classList.add('locked');
     const lb = el.closest('.row, .head')?.querySelector('[data-act="lock"]'); if (lb) { lb.classList.add('on'); lb.innerHTML = IC.lock; }
     clearTimeout(edT); edT = setTimeout(() => { if (k !== 'brief' && !S.lock.brief) { S.ch.brief = G.brief(ctx()); const bv = document.querySelector('[data-k="brief"]'); if (bv && document.activeElement !== bv) bv.textContent = S.ch.brief; } persist(); }, 500);

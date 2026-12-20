@@ -31,6 +31,7 @@ function cultOf(c) {
   if (c.ch.race && /엘프|요정/.test(c.ch.race) && rnd() < .7) return 'el';
   return wpick(c.W.cult);
 }
+const withSp = (n, g) => { const o = D.spell && D.spell(n, g); if (o) { n.sp = o.sp; if (o.lat) n.lat = o.lat; if (o.dim) n.dimSp = o.dim; if (o.parent) n.parentSp = o.parent; } return n; };
 function makeName(cul, g, age, opt = {}) {
   const N = D.NM[cul];
   let pool = N[g];
@@ -38,14 +39,15 @@ function makeName(cul, g, age, opt = {}) {
   const given = pick(pool);
   if (N.iceland) {   // 아이슬란드: 성 대신 아버지(가끔 어머니) 이름 + 손/도티르
     const mat = N.mother && rnd() < .08, p = pick(mat ? N.mother : N.father), pat = g === 'f' ? p[2] : p[1];
-    return {full: given + ' ' + pat, sur: pat, given, cul, noble: false, parent: p[0], mat};
+    return withSp({full: given + ' ' + pat, sur: pat, given, cul, noble: false, parent: p[0], mat}, g);
   }
-  let sur = pick(N.sur); if (N.gsur) sur = sur.split('/')[g === 'f' ? 1 : 0];
+  const surKey = pick(N.sur); let sur = surKey; if (N.gsur) sur = sur.split('/')[g === 'f' ? 1 : 0];
   const noble = opt.noble && N.noble ? N.noble + ' ' : '';
   let mid = '', parent = '';
-  if (N.patr && rnd() < .55) { const p = pick(N.patr); mid = (g === 'f' ? p[2] : p[1]) + ' '; parent = p[0]; }
-  const full = N.order === 'east' ? sur + N.join + given : given + ' ' + mid + noble + sur;
-  return {full, sur, given, cul, noble: !!noble, parent, dim: N.dim && N.dim[given]};
+  if (N.patr && rnd() < .55) { const p = pick(N.patr); mid = g === 'f' ? p[2] : p[1]; parent = p[0]; }
+  const full = N.order === 'east' ? sur + N.join + given : given + ' ' + (mid ? mid + ' ' : '') + noble + sur;
+  const n = {full, sur, surKey, given, mid, cul, noble: !!noble, parent, dim: N.dim && N.dim[given]};
+  return withSp(n, g);
 }
 
 /* ── 칸별 뽑기. c = {W, wk, g, ch} ── */
@@ -80,9 +82,10 @@ G.name = c => {
   const n = makeName(cul, c.g, age, {noble: nobleW});
   const N = D.NM[cul];
   const note = [`${N.label} — ${D.CULT_NOTE[cul]}`];
-  if (cul === 'ru' && n.parent) note.push(`가운데 이름은 부칭(아버지 ${n.parent})`);
-  if (n.dim) note.push(`애칭 ${n.dim}`);
-  if (cul === 'is') note.push(`${n.mat ? '어머니' : '아버지'} 이름은 ${n.parent}`);
+  const ps = n.parentSp ? ' ' + n.parentSp : '';
+  if (cul === 'ru' && n.parent) note.push(`가운데 이름은 부칭(아버지 ${n.parent}${ps})`);
+  if (n.dim) note.push(`애칭 ${n.dim}${n.dimSp ? ' ' + n.dimSp : ''}`);
+  if (cul === 'is') note.push(`${n.mat ? '어머니' : '아버지'} 이름은 ${n.parent}${ps}`);
   if (n.noble) note.push(`'${N.noble}'${jong(N.noble) ? '은' : '는'} 귀족 가문 표시`);
   if (cul === 'jo' && c.g === 'm' && tier >= 2 && rnd() < .7) note.push(`호(號) ${pick(N.ho)}`);
   if (c.wk === 'mu' && rnd() < .65) note.push(`별호 '${pick(D.NICK.a)}${pick(D.NICK.b)}'`);
@@ -226,7 +229,7 @@ G.people = c => {
     const g = r.g !== '-' ? r.g : (rnd() < .5 ? 'm' : 'f');
     const ag = r.age === 'o' ? age + rint(3, 18) : r.age === 'y' ? Math.max(8, age - rint(2, 12)) : r.age === 's' ? age + rint(-2, 2) : Math.max(14, age + rint(-6, 15));
     const n = makeName(c.nin && c.nin !== 'auto' && D.NM[c.nin] ? c.nin : wpick(c.W.cult), g, ag);
-    out.push({rel: r.t, name: n.full, age: ag, g, adj: pick(D.REL_ADJ), note: rnd() < .7 ? pick(D.REL_NOTE) : '', tone: r.tone});
+    out.push({rel: r.t, name: n.full, sp: n.sp || '', age: ag, g, adj: pick(D.REL_ADJ), note: rnd() < .7 ? pick(D.REL_NOTE) : '', tone: r.tone});
   }
   return out;
 };
